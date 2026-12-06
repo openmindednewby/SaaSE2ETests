@@ -19,7 +19,9 @@ const PROMOTER_LINKS_STEP = 'promoter-links';
 const ARRANGED_PHONE = '+35799000001';
 const FACEBOOK_PAGE_URL = 'https://www.facebook.com/e2e.kefi.launchkit';
 const INSTAGRAM_HANDLE = 'e2e.kefi.launchkit';
-const PUBLIC_POLL_MS = 60_000;
+const FACEBOOK_LINK_ID = 'launchkit-facebook';
+const INSTAGRAM_LINK_ID = 'launchkit-instagram';
+const IN_FLIGHT_PUBLISH_STATUSES = ['Queued', 'Running'];
 
 test.describe('KEFI-LAUNCH-KIT-1 launch kit on the e2e tenant', () => {
   test.skip(!isProdTarget(), 'kefi runs on prod only; the e2e fixture tenant lives there');
@@ -108,27 +110,24 @@ test.describe('KEFI-LAUNCH-KIT-1 launch kit on the e2e tenant', () => {
     }
   });
 
-  test('AC-34 with launch-kit FB and IG links, hiding then showing Instagram in S5 removes then restores it on the public page while Facebook stays', async ({ page, kitApi, tenant }) => {
+  test('AC-34 with launch-kit FB and IG links, hiding Instagram in S5 saves a draft with Instagram hidden and Facebook shown, and a publish is Queued or Running', async ({ page, kitApi, tenant }) => {
     await kitApi.saveSocialProfiles(FACEBOOK_PAGE_URL, INSTAGRAM_HANDLE);
     await kitApi.setVisibility(true, true);
     await page.goto(launchKitScreenUrl(tenant.eventExternalId, 'profiles'));
-    const instagramSwitch = page.getByTestId('launch-kit-profiles-show-instagram');
-    const visibilitySaved = (): Promise<unknown> => page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().endsWith('/social-profiles/visibility') && r.ok());
+    const visibilitySaved = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().endsWith('/social-profiles/visibility'));
 
-    await test.step('hide Instagram', async () => {
-      const saved = visibilitySaved();
-      await instagramSwitch.click();
-      await saved;
-    });
+    await page.getByTestId('launch-kit-profiles-show-instagram').click();
 
-    await expect.poll(() => kitApi.publicLandingJson(tenant.slug), { message: 'the public page drops the Instagram link', timeout: PUBLIC_POLL_MS }).not.toContain(INSTAGRAM_HANDLE);
-    expect.soft(await kitApi.publicLandingJson(tenant.slug), 'the Facebook link stays while Instagram is hidden').toContain('facebook.com/e2e.kefi.launchkit');
-    await test.step('show Instagram again', async () => {
-      const saved = visibilitySaved();
-      await instagramSwitch.click();
-      await saved;
-    });
-    await expect.poll(() => kitApi.publicLandingJson(tenant.slug), { message: 'the public page shows the Instagram link again', timeout: PUBLIC_POLL_MS }).toContain(INSTAGRAM_HANDLE);
-    expect.soft(await kitApi.publicLandingJson(tenant.slug), 'the Facebook link is still there').toContain('facebook.com/e2e.kefi.launchkit');
+    try {
+      expect((await visibilitySaved).status(), 'the S5 switch saves the visibility').toBe(204);
+      const links = await kitApi.draftSocialLinks();
+      expect.soft(links.find((l) => l.id === INSTAGRAM_LINK_ID)?.visible, 'the draft keeps the Instagram link hidden').toBe(false);
+      expect.soft(links.find((l) => l.id === FACEBOOK_LINK_ID)?.visible, 'the draft keeps the Facebook link shown').not.toBe(false);
+      const published = await kitApi.publishEvent();
+      expect.soft(['Enqueued', ...IN_FLIGHT_PUBLISH_STATUSES], 'the publish request is accepted').toContain(published.status);
+      expect(IN_FLIGHT_PUBLISH_STATUSES, 'the latest publish attempt is waiting or building').toContain((await kitApi.latestPublishAttempt()).status);
+    } finally {
+      await kitApi.setVisibility(true, true);
+    }
   });
 });

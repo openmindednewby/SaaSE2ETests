@@ -6,6 +6,7 @@ import { getKefiUrls } from './kefiUrls.js';
 const HTTP_TIMEOUT_MS = 30_000;
 const HTTP_OK = 200;
 const HTTP_CREATED = 201;
+const HTTP_ACCEPTED = 202;
 const HTTP_NO_CONTENT = 204;
 
 export interface LaunchKitStep {
@@ -58,6 +59,17 @@ export interface ArrangedPromoterInput {
 export interface ArrangedPromoter {
   externalId: string;
   name: string;
+}
+
+export interface DraftSocialLink {
+  id: string;
+  url: string;
+  visible?: boolean | null;
+}
+
+export interface PublishAttempt {
+  jobName: string;
+  status: string;
 }
 
 export class KefiLaunchKitServerClient {
@@ -133,18 +145,27 @@ export class KefiLaunchKitServerClient {
     return resp.status;
   }
 
-  async publicLandingJson(slug: string): Promise<string> {
-    const resp = await axios.get(`${getKefiUrls().apiUrl}/api/v1/t/${encodeURIComponent(slug)}`, {
-      timeout: HTTP_TIMEOUT_MS,
-      httpsAgent: sharedHttpsAgent,
-      validateStatus: () => true,
-    });
-    this.expectStatus(resp.status, HTTP_OK, 'GET public landing', resp.data);
-    return JSON.stringify(resp.data);
+  async draftSocialLinks(): Promise<DraftSocialLink[]> {
+    const draft = await this.getOk<{ landing?: { socialLinks?: DraftSocialLink[] } | null }>(this.landingPath(''));
+    return draft.landing?.socialLinks ?? [];
+  }
+
+  async publishEvent(): Promise<PublishAttempt> {
+    const resp = await this.http.post<PublishAttempt>(this.landingPath('/publish'));
+    this.expectStatus(resp.status, HTTP_ACCEPTED, 'POST landing-config/publish', resp.data);
+    return resp.data;
+  }
+
+  async latestPublishAttempt(): Promise<PublishAttempt> {
+    return this.getOk<PublishAttempt>('/api/v1/admin/landing-config/publish/latest');
   }
 
   private eventPath(): string {
     return `/api/v1/organizer/events/${encodeURIComponent(this.eventExternalId)}`;
+  }
+
+  private landingPath(suffix: string): string {
+    return `/api/v1/admin/events/${encodeURIComponent(this.eventExternalId)}/landing-config${suffix}`;
   }
 
   private kitPath(suffix: string): string {
