@@ -89,8 +89,8 @@ test.describe('KEFI-LAUNCH-KIT-1 launch kit on the e2e tenant', () => {
     const own = await kitApi.createPromoter({ name: `${marker} own`, role: 'teacher', phone: ARRANGED_PHONE });
     const other = await kitApi.createPromoter({ name: `${marker} other`, role: 'teacher', phone: ARRANGED_PHONE });
     try {
-      const ownReferral = await ops.importAttendee({ name: 'E2E', surname: `${marker}-own-ref`, passCode: 'FULL', referredBy: own.name });
-      const otherReferral = await ops.importAttendee({ name: 'E2E', surname: `${marker}-other-ref`, passCode: 'FULL', referredBy: other.name });
+      const ownReferral = await ops.importAttendee({ name: 'E2E', surname: `${marker}-own-ref`, email: `${marker}-own-ref@e2e-kefi.invalid`, passCode: 'FULL', referredBy: own.name });
+      const otherReferral = await ops.importAttendee({ name: 'E2E', surname: `${marker}-other-ref`, email: `${marker}-other-ref@e2e-kefi.invalid`, passCode: 'FULL', referredBy: other.name });
       await kitApi.ensurePersonalLink(own.externalId);
       await kitApi.markWhatsAppSent(own.externalId);
       const ownRow = (await kitApi.promoterLinks()).find((r) => r.memberExternalId === own.externalId);

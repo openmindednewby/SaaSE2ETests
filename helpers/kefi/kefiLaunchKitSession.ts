@@ -25,6 +25,7 @@ export const launchKitTest = base.extend<LaunchKitTestFixtures, LaunchKitWorkerF
     async ({ browser }, use, workerInfo) => {
       const context = await browser.newContext();
       const page = await context.newPage();
+      await page.goto(`${getKefiUrls().webUrl}/login`, { waitUntil: 'domcontentloaded' });
       await bffLogin(page, proofOrganizer());
       const file = path.join(os.tmpdir(), `kefi-launch-kit-${process.pid}-${workerInfo.workerIndex}.json`);
       await context.storageState({ path: file });
