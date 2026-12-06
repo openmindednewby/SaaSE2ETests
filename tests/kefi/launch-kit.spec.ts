@@ -50,6 +50,7 @@ test.describe('KEFI-LAUNCH-KIT-1 launch kit on the e2e tenant', () => {
   });
 
   test('AC-27 with 2 arranged promoters, one emailed from S4 and one marked sent on WhatsApp, S4 shows both sent and S1 progress moves without a reload', async ({ page, kitApi, tenant }) => {
+    test.fixme(true, 'AC-27 parked until the automation mailbox password is reset (Q-N5 in the KEFI-LAUNCH-KIT-1 task doc, owner)');
     const mailbox = loadAutomationMailboxConfig();
     const marker = runMarker();
     const emailed = await kitApi.createPromoter({ name: `${marker} emailed`, role: 'teacher', email: mailbox.user });
