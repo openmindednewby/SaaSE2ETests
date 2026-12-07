@@ -1163,6 +1163,19 @@ export function buildProjects(): ProjectConfig {
       use: EVENT_OPS_BROWSER,
     },
     {
+      name: 'kefi-launch-kit',
+      workers: 2,
+      timeout: 180_000,
+      testMatch: /kefi\/launch-kit\.spec\.ts/,
+      use: EVENT_OPS_BROWSER,
+    },
+    {
+      name: 'kefi-launch-kit-visual',
+      workers: 4,
+      timeout: 180_000,
+      testMatch: /kefi\/launch-kit\.visual\.spec\.ts/,
+    },
+    {
       // Message-template CRUD — create/list/delete, the validation walls, the
       // authorization walls, and the subject-per-channel rule (an Email template
       // keeps its subject; a WhatsApp one drops a submitted subject rather than
