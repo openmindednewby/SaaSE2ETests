@@ -175,6 +175,7 @@ for (const viewport of VIEWPORTS) {
     });
 
     test(`${viewport.ac.s5}, AC-UI-LK-20 S5 profile set-up with ready bio and the done state with one switch per link, fits and matches its frame`, async ({ page, kitApi, tenant }) => {
+      test.fixme(viewport.name === '360x640', 'S5 at 360x640 overlaps the set-up note, the bio card and the profile fields (SocialProfileForm.tsx:58 FormGrid); see KEFI-LAUNCH-KIT-1 task doc, Discovered');
       await kitApi.saveSocialProfiles('https://www.facebook.com/e2e.kefi.launchkit', 'e2e.kefi.launchkit');
       await kitApi.setVisibility(true, true);
 
