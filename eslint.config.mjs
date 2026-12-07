@@ -276,11 +276,10 @@ export default [
             'toast-duration.spec.ts',
           ],
 
-          // Kefi sub-batches (103 total tests across 2 sub-batches). `kefi-ubb`
+          // Kefi sub-batches (every spec in tests/kefi/ is in exactly one). `kefi-ubb`
           // pulls out the Universal-Booking-Bundle ticket/pricing specs (the
-          // `kefi-ubb-*` naming family); everything else stays in `kefi-core`.
-          // Every spec in tests/kefi/ must be listed in one of these two, or it
-          // falls back to the whole-directory count (103) and re-trips this rule.
+          // `kefi-ubb-*` naming family); `kefi-organizer` holds organizer and pass-edit specs, `kefi-misc` the wizard, tours, dark, demo and launch-kit specs; the rest stay in `kefi-core`.
+          // A spec listed in none falls back to the whole-directory count and re-trips this rule.
           'kefi-ubb': [
             'kefi-ubb-mobile-picker.spec.ts',
             'kefi-ubb-mobile-payment.spec.ts',
@@ -300,6 +299,19 @@ export default [
             'kefi-landing-people.spec.ts',
             'kefi-landing-upload.spec.ts',
             'kefi-price-change.spec.ts',
+          ],
+          'kefi-organizer': [
+            'kefi-organizer-',
+            'kefi-attendee-pass-edit.spec.ts',
+            'kefi-inline-pay-reference.spec.ts',
+          ],
+          'kefi-misc': [
+            'kefi-wizard-full.spec.ts',
+            'kefi-dark-sighting.ui.spec.ts',
+            'kefi-tours',
+            'datepick-2-kefi-sight.ui.spec.ts',
+            'demo-hero.spec.ts',
+            'launch-kit',
           ],
           'kefi-core': [
             'kefi-access-link-dead-vs-forbidden.spec.ts',
@@ -327,9 +339,6 @@ export default [
             'kefi-message-templates-crud.spec.ts',
             'kefi-message-templates.spec.ts',
             'kefi-multi-event-publish.spec.ts',
-            'kefi-organizer-access-link-regression.spec.ts',
-            'kefi-organizer-pnl.spec.ts',
-            'kefi-organizer-tabs.spec.ts',
             'kefi-otp-login.spec.ts',
             'kefi-passkey-login.spec.ts',
             'kefi-poster-passes-render.spec.ts',
