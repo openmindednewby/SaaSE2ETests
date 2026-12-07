@@ -177,6 +177,12 @@ for (const viewport of VIEWPORTS) {
     test(`${viewport.ac.s5}, AC-UI-LK-20 S5 profile set-up with ready bio and the done state with one switch per link, fits and matches its frame`, async ({ page, kitApi, tenant }) => {
       await kitApi.saveSocialProfiles('https://www.facebook.com/e2e.kefi.launchkit', 'e2e.kefi.launchkit');
       await kitApi.setVisibility(true, true);
+      await page.addInitScript(() => {
+        const original = Storage.prototype.getItem;
+        Storage.prototype.getItem = function getItem(key: string) {
+          return key.startsWith('__tour-offer-seen:') ? '1' : original.call(this, key);
+        };
+      });
 
       await page.goto(launchKitScreenUrl(tenant.eventExternalId, 'profiles'));
 
